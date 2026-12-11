@@ -1,5 +1,9 @@
-
 import os
+
+# Vercel's filesystem is read-only except /tmp, so Hugging Face must cache the
+# model there. This has to be set BEFORE transformers is imported.
+os.environ.setdefault("HF_HOME", "/tmp/huggingface")
+
 import logging
 from threading import Lock
 
@@ -43,7 +47,8 @@ def load_model():
         logger.info("Loading TruthLens AI model")
 
         new_processor = AutoImageProcessor.from_pretrained(
-            MODEL_NAME
+            MODEL_NAME,
+            use_fast=False
         )
 
         new_model = AutoModelForImageClassification.from_pretrained(

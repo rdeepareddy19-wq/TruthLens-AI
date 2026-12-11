@@ -1,4 +1,4 @@
-const API_BASE_URL = "https://truthlens-ai-public.vercel.app/";
+const API_BASE_URL = "https://truthlens-ai-public-ml7myivt2-deepa-e53d.vercel.app";
 
 const imageInput = document.getElementById("imageInput");
 const preview = document.getElementById("preview");

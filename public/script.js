@@ -1,4 +1,4 @@
-const API_BASE_URL = "https://truthlens-ai-public-jnltahk80-deepa-e53d.vercel.app";
+const API_BASE_URL = "https://truthlens-ai-public.vercel.app/";
 
 const imageInput = document.getElementById("imageInput");
 const preview = document.getElementById("preview");
@@ -195,37 +195,126 @@ function displayResult(data) {
 }
 
 
+async function prepareImageForUpload(file) {
+
+    const bitmap = await createImageBitmap(file);
+
+    try {
+
+        const canvas = document.createElement("canvas");
+
+        const context = canvas.getContext("2d");
+
+        let scale = Math.min(
+            1,
+            1600 / bitmap.width,
+            1600 / bitmap.height
+        );
+
+        let quality = 0.85;
+
+        for (let attempt = 0; attempt < 8; attempt++) {
+
+            canvas.width = Math.max(
+                1,
+                Math.round(bitmap.width * scale)
+            );
+
+            canvas.height = Math.max(
+                1,
+                Math.round(bitmap.height * scale)
+            );
+
+            context.fillStyle = "#ffffff";
+
+            context.fillRect(
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+            context.drawImage(
+                bitmap,
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+            const blob = await new Promise((resolve, reject) => {
+
+                canvas.toBlob(
+                    result => {
+                        if (result) resolve(result);
+                        else reject(new Error("Compression failed."));
+                    },
+                    "image/jpeg",
+                    quality
+                );
+
+            });
+
+            if (blob.size <= 3.5 * 1024 * 1024) {
+
+                return new File(
+                    [blob],
+                    "truthlens-image.jpg",
+                    { type: "image/jpeg" }
+                );
+
+            }
+
+            if (quality > 0.55) {
+                quality -= 0.08;
+            } else {
+                scale *= 0.8;
+                quality = 0.75;
+            }
+        }
+
+        throw new Error("Image exceeds the upload limit.");
+
+    } finally {
+
+        bitmap.close();
+
+    }
+}
+
+
 // AI IMAGE ANALYSIS
+
 
 async function analyzeImage() {
 
     if (!selectedFile) {
-
         showMessage("Please upload an image first!");
-
         return;
     }
 
-    const formData = new FormData();
-
-    formData.append("image", selectedFile);
-
     analyzeBtn.disabled = true;
-
     analyzeBtn.textContent = "Analyzing Image...";
 
     result.replaceChildren();
 
-    const loading = document.createElement("p");
-
-    loading.className = "result-detail";
-
-    loading.textContent =
-        "⏳ AI is analyzing your image. Please wait...";
-
-    result.appendChild(loading);
+    showMessage("Preparing your image...");
 
     try {
+
+        const compressedImage = await prepareImageForUpload(
+            selectedFile
+        );
+
+        const formData = new FormData();
+
+        formData.append(
+            "image",
+            compressedImage,
+            compressedImage.name
+        );
+
+        showMessage("AI is analyzing your image. Please wait...");
 
         const response = await fetch(
             `${API_BASE_URL}/analyze`,
@@ -235,26 +324,46 @@ async function analyzeImage() {
             }
         );
 
-        const data = await response.json();
+        const contentType =
+            response.headers.get("content-type") || "";
+
+        let data;
+
+        if (contentType.includes("application/json")) {
+            data = await response.json();
+        } else {
+            const text = await response.text();
+
+            throw new Error(
+                `Server returned HTTP ${response.status}: ` +
+                text.slice(0, 200)
+            );
+        }
 
         if (!response.ok) {
-            throw new Error(data.error || "Detection failed");
+            throw new Error(
+                data.error || `HTTP Error ${response.status}`
+            );
         }
 
         displayResult(data);
 
     } catch (error) {
 
-        showMessage("Error: " + error.message);
+        console.error("TruthLens image analysis error:", error);
+
+        showMessage(
+            "Error: " + error.message
+        );
 
     } finally {
 
         analyzeBtn.disabled = false;
 
-        analyzeBtn.innerHTML = "✦ Analyze Image <span>→</span>";
+        analyzeBtn.innerHTML =
+            "✦ Analyze Image <span>→</span>";
 
     }
-
 }
 
 

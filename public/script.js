@@ -1,3 +1,5 @@
+const API_BASE_URL = "https://truthlens-ai-public-jnltahk80-deepa-e53d.vercel.app";
+
 const imageInput = document.getElementById("imageInput");
 const preview = document.getElementById("preview");
 const result = document.getElementById("result");
@@ -14,12 +16,16 @@ let previewURL = null;
 
 menuToggle.addEventListener("click", () => {
     const isOpen = navMenu.classList.toggle("open");
+
     menuToggle.setAttribute("aria-expanded", isOpen);
 });
 
 document.querySelectorAll(".nav-link").forEach(link => {
+
     link.addEventListener("click", () => {
+
         navMenu.classList.remove("open");
+
         menuToggle.setAttribute("aria-expanded", "false");
 
         document.querySelectorAll(".nav-link").forEach(item => {
@@ -27,8 +33,11 @@ document.querySelectorAll(".nav-link").forEach(link => {
         });
 
         link.classList.add("active");
+
     });
+
 });
+
 
 // IMAGE SELECTION
 
@@ -36,7 +45,9 @@ imageInput.addEventListener("change", function () {
     handleFile(this.files[0]);
 });
 
+
 function handleFile(file) {
+
     if (!file) return;
 
     result.replaceChildren();
@@ -48,16 +59,22 @@ function handleFile(file) {
     ];
 
     if (!allowedTypes.includes(file.type)) {
+
         selectedFile = null;
         imageInput.value = "";
+
         showMessage("Please upload a JPG, PNG or WEBP image.");
+
         return;
     }
 
     if (file.size > 10 * 1024 * 1024) {
+
         selectedFile = null;
         imageInput.value = "";
+
         showMessage("Image size must be less than 10 MB.");
+
         return;
     }
 
@@ -72,70 +89,98 @@ function handleFile(file) {
     preview.replaceChildren();
 
     const image = document.createElement("img");
+
     image.src = previewURL;
     image.alt = "Selected image preview";
 
     preview.appendChild(image);
 
     showMessage("Image uploaded successfully. Ready for analysis!");
+
 }
 
+
 function showMessage(message) {
+
     result.replaceChildren();
 
     const text = document.createElement("p");
+
     text.className = "result-detail";
     text.textContent = message;
 
     result.appendChild(text);
+
 }
+
 
 // DRAG AND DROP
 
 ["dragenter", "dragover"].forEach(eventName => {
+
     uploadArea.addEventListener(eventName, event => {
+
         event.preventDefault();
+
         uploadArea.classList.add("drag-over");
+
     });
+
 });
+
 
 ["dragleave", "drop"].forEach(eventName => {
+
     uploadArea.addEventListener(eventName, event => {
+
         event.preventDefault();
+
         uploadArea.classList.remove("drag-over");
+
     });
+
 });
 
+
 uploadArea.addEventListener("drop", event => {
+
     const file = event.dataTransfer.files[0];
 
     if (file) {
         handleFile(file);
     }
+
 });
+
 
 // RESULT DISPLAY
 
 function displayResult(data) {
+
     result.replaceChildren();
 
     const heading = document.createElement("h3");
+
     heading.className = "result-title";
     heading.textContent = "Detection Result";
 
     const prediction = document.createElement("h2");
+
     prediction.className = "result-value";
     prediction.textContent = data.result;
 
     const label = document.createElement("p");
+
     label.className = "result-detail";
     label.textContent = "Model Label: " + data.model_label;
 
     const confidence = document.createElement("p");
+
     confidence.className = "result-detail";
     confidence.textContent = "Model Confidence: " + data.confidence + "%";
 
     const message = document.createElement("p");
+
     message.className = "result-detail";
     message.textContent = data.message;
 
@@ -146,35 +191,49 @@ function displayResult(data) {
         confidence,
         message
     );
+
 }
+
 
 // AI IMAGE ANALYSIS
 
 async function analyzeImage() {
+
     if (!selectedFile) {
+
         showMessage("Please upload an image first!");
+
         return;
     }
 
     const formData = new FormData();
+
     formData.append("image", selectedFile);
 
     analyzeBtn.disabled = true;
+
     analyzeBtn.textContent = "Analyzing Image...";
 
     result.replaceChildren();
 
     const loading = document.createElement("p");
+
     loading.className = "result-detail";
-    loading.textContent = "⏳ AI is analyzing your image. Please wait...";
+
+    loading.textContent =
+        "⏳ AI is analyzing your image. Please wait...";
 
     result.appendChild(loading);
 
     try {
-        const response = await fetch("/analyze", {
-            method: "POST",
-            body: formData
-        });
+
+        const response = await fetch(
+            `${API_BASE_URL}/analyze`,
+            {
+                method: "POST",
+                body: formData
+            }
+        );
 
         const data = await response.json();
 
@@ -185,23 +244,34 @@ async function analyzeImage() {
         displayResult(data);
 
     } catch (error) {
+
         showMessage("Error: " + error.message);
 
     } finally {
+
         analyzeBtn.disabled = false;
+
         analyzeBtn.innerHTML = "✦ Analyze Image <span>→</span>";
+
     }
+
 }
+
+
 // =====================================
 // VIDEO AI DETECTION
 // =====================================
 
 const videoInput = document.getElementById("videoInput");
+
 const videoPreview = document.getElementById("videoPreview");
+
 const videoResult = document.getElementById("videoResult");
+
 const analyzeVideoBtn = document.getElementById("analyzeVideoBtn");
 
 let selectedVideo = null;
+
 let videoPreviewURL = null;
 
 
@@ -215,6 +285,8 @@ videoInput.addEventListener("change", function () {
 
     videoResult.replaceChildren();
 
+    selectedVideo = null;
+
     const allowedTypes = [
         "video/mp4",
         "video/webm",
@@ -222,12 +294,20 @@ videoInput.addEventListener("change", function () {
     ];
 
     if (!allowedTypes.includes(file.type)) {
+
+        videoInput.value = "";
+
         showVideoMessage("Please upload MP4, WEBM or MOV video.");
+
         return;
     }
 
     if (file.size > 100 * 1024 * 1024) {
+
+        videoInput.value = "";
+
         showVideoMessage("Video size must be less than 100 MB.");
+
         return;
     }
 
@@ -244,8 +324,11 @@ videoInput.addEventListener("change", function () {
     const video = document.createElement("video");
 
     video.src = videoPreviewURL;
+
     video.controls = true;
+
     video.preload = "metadata";
+
     video.className = "video-preview";
 
     videoPreview.appendChild(video);
@@ -264,6 +347,7 @@ function showVideoMessage(message) {
     const text = document.createElement("p");
 
     text.className = "result-detail";
+
     text.textContent = message;
 
     videoResult.appendChild(text);
@@ -282,9 +366,11 @@ async function extractVideoFrames(file) {
         const url = URL.createObjectURL(file);
 
         const canvas = document.createElement("canvas");
+
         const context = canvas.getContext("2d");
 
         video.preload = "metadata";
+
         video.muted = true;
 
         video.onloadedmetadata = async () => {
@@ -295,6 +381,10 @@ async function extractVideoFrames(file) {
 
                 if (!Number.isFinite(duration) || duration <= 0) {
                     throw new Error("Invalid video duration.");
+                }
+
+                if (!video.videoWidth || !video.videoHeight) {
+                    throw new Error("Invalid video dimensions.");
                 }
 
                 const totalFrames = Math.min(
@@ -322,9 +412,9 @@ async function extractVideoFrames(file) {
 
                 for (let i = 0; i < totalFrames; i++) {
 
-                    const time = totalFrames === 1
-                        ? 0
-                        : ((i+1) / (totalFrames+1)) * duration;
+                    const time = (
+                        (i + 1) / (totalFrames + 1)
+                    ) * duration;
 
                     await new Promise((res, rej) => {
 
@@ -335,15 +425,27 @@ async function extractVideoFrames(file) {
 
                         const onError = () => {
                             cleanup();
-                            rej(new Error("Could not read video frame."));
+                            rej(
+                                new Error("Could not read video frame.")
+                            );
                         };
 
                         const cleanup = () => {
-                            video.removeEventListener("seeked", onSeeked);
-                            video.removeEventListener("error", onError);
+
+                            video.removeEventListener(
+                                "seeked",
+                                onSeeked
+                            );
+
+                            video.removeEventListener(
+                                "error",
+                                onError
+                            );
+
                         };
 
                         video.addEventListener("seeked", onSeeked);
+
                         video.addEventListener("error", onError);
 
                         video.currentTime = time;
@@ -362,8 +464,15 @@ async function extractVideoFrames(file) {
 
                         canvas.toBlob(
                             result => {
-                                if (result) res(result);
-                                else rej(new Error("Frame conversion failed."));
+
+                                if (result) {
+                                    res(result);
+                                } else {
+                                    rej(
+                                        new Error("Frame conversion failed.")
+                                    );
+                                }
+
                             },
                             "image/jpeg",
                             0.85
@@ -382,6 +491,7 @@ async function extractVideoFrames(file) {
             } catch (error) {
 
                 URL.revokeObjectURL(url);
+
                 reject(error);
 
             }
@@ -389,8 +499,11 @@ async function extractVideoFrames(file) {
         };
 
         video.onerror = () => {
+
             URL.revokeObjectURL(url);
+
             reject(new Error("Unable to load video."));
+
         };
 
         video.src = url;
@@ -409,31 +522,39 @@ function displayVideoResult(data) {
     const heading = document.createElement("h3");
 
     heading.className = "result-title";
+
     heading.textContent = "Video Detection Result";
 
     const prediction = document.createElement("h2");
 
     prediction.className = "result-value";
+
     prediction.textContent = data.result;
 
     const label = document.createElement("p");
 
     label.className = "result-detail";
+
     label.textContent = "Model Label: " + data.model_label;
 
     const confidence = document.createElement("p");
 
     confidence.className = "result-detail";
-    confidence.textContent = "Model Confidence: " + data.confidence + "%";
+
+    confidence.textContent =
+        "Model Confidence: " + data.confidence + "%";
 
     const frames = document.createElement("p");
 
     frames.className = "result-detail";
-    frames.textContent = "Frames Analyzed: " + data.frames_analyzed;
+
+    frames.textContent =
+        "Frames Analyzed: " + data.frames_analyzed;
 
     const message = document.createElement("p");
 
     message.className = "result-detail";
+
     message.textContent = data.message;
 
     videoResult.append(
@@ -455,11 +576,12 @@ async function analyzeVideo() {
     if (!selectedVideo) {
 
         showVideoMessage("Please upload a video first!");
-        return;
 
+        return;
     }
 
     analyzeVideoBtn.disabled = true;
+
     analyzeVideoBtn.textContent = "Analyzing Video...";
 
     videoResult.replaceChildren();
@@ -486,18 +608,21 @@ async function analyzeVideo() {
             "AI is analyzing " + frames.length + " video frames..."
         );
 
-        const response = await fetch("/analyze-video", {
-
-            method: "POST",
-            body: formData
-
-        });
+        const response = await fetch(
+            `${API_BASE_URL}/analyze-video`,
+            {
+                method: "POST",
+                body: formData
+            }
+        );
 
         const data = await response.json();
 
         if (!response.ok) {
 
-            throw new Error(data.error || "Video detection failed.");
+            throw new Error(
+                data.error || "Video detection failed."
+            );
 
         }
 

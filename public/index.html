@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080f20">
+    <title>TruthLens AI | Image Authenticity Detector</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="#home" class="logo">
+        <span class="logo-icon">◈</span>
+        TruthLens<span class="blue">AI</span>
+    </a>
+
+    <button class="menu-toggle" id="menuToggle"
+            aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+
+    <nav id="navMenu">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#detector" class="nav-link">AI Detector</a>
+        <a href="#video-detector" class="nav-link">Video Detector</a>
+        <a href="#how" class="nav-link">How It Works</a>
+        <a href="#about" class="nav-link">About</a>
+    </nav>
+
+    <a href="#detector" class="nav-btn">Try Detector <span>↗</span></a>
+</header>
+
+<main>
+
+<section class="hero" id="home">
+    <div class="hero-glow"></div>
+
+    <div class="hero-content">
+        <div class="hero-label">
+            <span class="live-dot"></span>
+            INTELLIGENT IMAGE AUTHENTICITY
+        </div>
+
+        <h1>
+            Discover the Truth Behind Every
+            <span>Image.</span>
+        </h1>
+
+        <p>
+            Explore image authenticity with AI-powered analysis.
+            Upload an image and discover whether it is likely
+            a real photograph or AI-generated.
+        </p>
+
+        <div class="hero-actions">
+            <a href="#detector" class="primary-btn">
+                Start Detection <span>→</span>
+            </a>
+            <a href="#how" class="secondary-btn">
+                Explore Technology
+            </a>
+        </div>
+
+        <div class="trust-line">
+            <span>✦</span> AI-Powered Analysis
+            <span>✦</span> Instant Results
+            <span>✦</span> Easy to Use
+        </div>
+    </div>
+
+    <div class="hero-visual">
+        <div class="visual-card">
+            <div class="visual-top">
+                <span>◈ TRUTHLENS ANALYSIS</span>
+                <span class="status">● READY</span>
+            </div>
+
+            <div class="visual-image">
+                <div class="scan-line"></div>
+                <div class="image-symbol">◈</div>
+                <span>IMAGE AUTHENTICITY</span>
+                <small>AI SCANNING INTERFACE</small>
+            </div>
+
+            <div class="visual-bottom">
+                <div>
+                    <small>INTELLIGENT SYSTEM</small>
+                    <h3>Smart Image Analysis</h3>
+                </div>
+                <div class="visual-badge">AI POWERED</div>
+            </div>
+        </div>
+
+        <div class="floating-tag">✦ Advanced AI Analysis</div>
+    </div>
+</section>
+
+<section class="features">
+    <div class="feature">
+        <div class="feature-icon">✦</div>
+        <div>
+            <h3>AI Powered</h3>
+            <p>Deep learning image analysis</p>
+        </div>
+    </div>
+
+    <div class="feature">
+        <div class="feature-icon">⇧</div>
+        <div>
+            <h3>Easy Upload</h3>
+            <p>Simple image submission</p>
+        </div>
+    </div>
+
+    <div class="feature">
+        <div class="feature-icon">◈</div>
+        <div>
+            <h3>Smart Results</h3>
+            <p>Prediction and confidence score</p>
+        </div>
+    </div>
+</section>
+
+<section class="detector-section" id="detector">
+    <div class="section-heading">
+        <span class="eyebrow">INTELLIGENT IMAGE ANALYSIS</span>
+        <h2>Discover What's <span>Real.</span></h2>
+        <p>Upload your image and let TruthLens AI analyze it.</p>
+    </div>
+
+    <div class="detector-card">
+        <div class="detector-header">
+            <div>
+                <span class="online-dot"></span>
+                <strong>Detection Workspace</strong>
+            </div>
+            <span class="secure-label">◈ AI ANALYZER</span>
+        </div>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-symbol">⇧</div>
+            <h3>Upload Your Image</h3>
+            <p>Drag and drop your image here or browse your device.</p>
+
+            <label for="imageInput" class="choose-btn">
+                Browse Images
+            </label>
+
+            <input type="file" id="imageInput"
+                accept="image/jpeg,image/png,image/webp">
+
+            <div id="preview"></div>
+
+            <p class="format-text">SUPPORTED FORMATS: JPG · PNG · WEBP</p>
+            <p class="size-text">Maximum file size: 10 MB</p>
+        </div>
+
+        <button id="analyzeBtn" class="analyze-btn"
+                onclick="analyzeImage()">
+            ✦ Analyze Image <span>→</span>
+        </button>
+
+        <div id="result" aria-live="polite"></div>
+
+        <div class="privacy-note">
+            🔒 Your image is processed by the connected AI model.
+        </div>
+    </div>
+</section>
+<!-- VIDEO DETECTION SECTION -->
+
+<section class="detector-section" id="video-detector">
+
+    <div class="section-heading">
+        <span class="eyebrow">INTELLIGENT VIDEO ANALYSIS</span>
+        <h2>Discover What's <span>Real in Video.</span></h2>
+        <p>Upload your video and let TruthLens AI analyze it.</p>
+    </div>
+
+    <div class="detector-card">
+
+        <div class="detector-header">
+            <div>
+                <span class="online-dot"></span>
+                <strong>Video Detection Workspace</strong>
+            </div>
+            <span class="secure-label">◈ AI VIDEO ANALYZER</span>
+        </div>
+
+        <div class="upload-area" id="videoUploadArea">
+
+            <div class="upload-symbol">▶</div>
+
+            <h3>Upload Your Video</h3>
+
+            <p>Choose a video from your device.</p>
+
+            <label for="videoInput" class="choose-btn">
+                Browse Videos
+            </label>
+
+            <input type="file"
+                   id="videoInput"
+                   accept="video/mp4,video/webm,video/quicktime">
+
+            <div id="videoPreview"></div>
+
+            <p class="format-text">
+                SUPPORTED FORMATS: MP4 · WEBM · MOV
+            </p>
+
+            <p class="size-text">Maximum file size: 100 MB</p>
+
+        </div>
+
+        <button id="analyzeVideoBtn"
+                class="analyze-btn"
+                onclick="analyzeVideo()">
+
+            ✦ Analyze Video <span>→</span>
+
+        </button>
+
+        <div id="videoResult" aria-live="polite"></div>
+
+        <div class="privacy-note">
+            🔒 Video frames are processed by the connected AI model.
+        </div>
+
+    </div>
+
+</section>
+
+<section class="how-section" id="how">
+    <div class="section-heading">
+        <span class="eyebrow">SIMPLE PROCESS</span>
+        <h2>How TruthLens <span>Works</span></h2>
+        <p>Three simple steps to explore image authenticity.</p>
+    </div>
+
+    <div class="process-grid">
+        <div class="process-card">
+            <span class="number">01</span>
+            <div class="process-icon">⇧</div>
+            <h3>Upload Image</h3>
+            <p>Select a photograph or image from your device.</p>
+        </div>
+
+        <div class="process-card">
+            <span class="number">02</span>
+            <div class="process-icon">⌘</div>
+            <h3>AI Analysis</h3>
+            <p>The connected machine learning model analyzes your image.</p>
+        </div>
+
+        <div class="process-card">
+            <span class="number">03</span>
+            <div class="process-icon">◈</div>
+            <h3>View Results</h3>
+            <p>Explore the predicted category and confidence score.</p>
+        </div>
+    </div>
+</section>
+
+<section class="about-section" id="about">
+    <div class="about-content">
+        <div class="about-icon">◈</div>
+        <span class="eyebrow">ABOUT OUR PROJECT</span>
+        <h2>Bringing Clarity to the <span>Digital World.</span></h2>
+
+        <p>
+            TruthLens AI is a student-developed image authenticity
+            detection project. It uses a deep learning image
+            classification model to predict whether an uploaded
+            image is likely to be a real photograph or AI-generated.
+        </p>
+
+        <div class="about-points">
+            <div>✦ AI Image Classification</div>
+            <div>✦ Image Authenticity Prediction</div>
+            <div>✦ Confidence Score Analysis</div>
+        </div>
+
+        <div class="disclaimer">
+            <strong>Important Disclaimer</strong>
+            <p>
+                AI predictions are not proof of authenticity.
+                Results may be incorrect. Confidence scores do not
+                guarantee that an image is genuine or AI-generated.
+            </p>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<footer>
+    <a href="#home" class="logo">
+        ◈ TruthLens<span class="blue">AI</span>
+    </a>
+    <p>Making the Digital World More Trustworthy.</p>
+    <p class="copyright">© 2026 TruthLens AI | Student Project Expo</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
